@@ -105,7 +105,8 @@ function bindButton(b,k){
  ['touchend','touchcancel'].forEach(t=>b.addEventListener(t,up,{passive:false}));
 }
 document.querySelectorAll('[data-key]').forEach(b=>bindButton(b,b.dataset.key));
-addEventListener('contextmenu',e=>e.preventDefault());\naddEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key==='s')keys.brake=true});
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key==='s')keys.brake=true});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key==='ArrowUp'||e.key==='w')keys.gas=false;if(e.key==='ArrowDown'||e.key==='s')keys.brake=false});
 function startGame(){active=true;paused=false;document.getElementById('start').style.display='none';}
 document.getElementById('startBtn').addEventListener('click',startGame);
