@@ -4,127 +4,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#070b12">
-<title>极速驾驶 · 3D Racing</title>
+<title>APEX RACING 3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b12;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
-.top{display:flex;justify-content:space-between;align-items:flex-start;padding-top:12px;text-shadow:0 2px 8px #000}
-.pill{background:#07111dcc;border:1px solid #ffffff2b;border-radius:14px;padding:9px 12px;backdrop-filter:blur(8px);font-size:12px;color:#b9c9d9}
-.pill b{display:block;font-size:20px;color:white;margin-top:2px;font-variant-numeric:tabular-nums}
-#speed{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 122px);left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 12px #000}
-#speed strong{font-size:clamp(42px,12vw,68px);line-height:1;font-weight:800;letter-spacing:-3px}
-#speed small{display:block;color:#d8e5ef;font-size:11px;letter-spacing:3px}
-#hint{position:absolute;top:76px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#dce8f2;background:#06101a9c;padding:8px 12px;border-radius:20px;font-size:11px}
-.controls{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:auto}
-.cluster{display:flex;gap:10px;align-items:end}
-.ctrl{width:62px;height:62px;border-radius:18px;border:1px solid #ffffff55;background:linear-gradient(145deg,#25394dcc,#091521e8);color:white;font-size:24px;display:grid;place-items:center;box-shadow:0 6px 20px #0008;user-select:none;-webkit-user-select:none;touch-action:none}
-.ctrl:active,.ctrl.down{background:linear-gradient(145deg,#2c9bff,#07518e);transform:scale(.96)}
-.ctrl.go{width:76px;height:76px;border-radius:50%;background:linear-gradient(145deg,#16a56a,#075536);font-size:13px;font-weight:800;letter-spacing:1px}
-.ctrl.brake{background:linear-gradient(145deg,#c34b42,#681b20);font-size:12px;font-weight:800}
-#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#02071199,#020711dd);z-index:5;padding:24px}
-.panel{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #ffffff2b;border-radius:24px;background:#07111deF;box-shadow:0 20px 80px #0009}
-.panel h1{font-size:28px;margin:0 0 8px;letter-spacing:1px}.panel p{color:#aebdca;font-size:13px;line-height:1.7;margin:8px 0 20px}
-#startBtn{border:0;border-radius:14px;background:linear-gradient(90deg,#1b9cfa,#1766db);color:white;font-size:16px;font-weight:800;padding:15px 30px;width:100%}
-.note{font-size:10px!important;color:#718497!important;margin-top:15px!important}
-#pause{pointer-events:auto;border:1px solid #ffffff44;background:#07111dcc;color:white;border-radius:12px;padding:8px 12px;font-size:12px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07101a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px);pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start}.pill{background:#07111dcc;border:1px solid #ffffff35;border-radius:14px;padding:8px 12px;color:#b9c9d9;font-size:12px}.pill b{display:block;color:#fff;font-size:20px;margin-top:2px}
+#pause{pointer-events:auto;background:#07111ddd;color:white;border:1px solid #ffffff55;border-radius:12px;padding:10px 13px}
+#speed{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 112px);left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 10px #000}
+#speed strong{font-size:clamp(46px,12vw,70px);line-height:1;font-weight:850}#speed small{display:block;letter-spacing:4px;color:#d6e2ed}
+#hint{position:absolute;top:78px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#07111dcc;border-radius:20px;padding:8px 12px;font-size:11px;color:#dce8f2}
+.controls{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:auto}
+.cluster{display:flex;gap:10px;align-items:end}.ctrl{width:62px;height:62px;border-radius:18px;border:1px solid #ffffff55;background:linear-gradient(145deg,#25394ddd,#091521ee);color:white;font-size:24px;display:grid;place-items:center;touch-action:none;user-select:none}
+.ctrl.down,.ctrl:active{background:#0878c9}.ctrl.go{width:78px;height:78px;border-radius:50%;background:linear-gradient(145deg,#16a56a,#075536);font-size:14px;font-weight:800}.ctrl.brake{background:linear-gradient(145deg,#c34b42,#681b20);font-size:13px;font-weight:800}
+#start{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:#020711a8}
+.panel{width:min(420px,100%);text-align:center;padding:28px 22px;border:1px solid #ffffff35;border-radius:24px;background:#07111df2;box-shadow:0 20px 80px #0009}
+.panel h1{font-size:28px;margin:0 0 12px}.panel p{color:#b7c6d3;font-size:13px;line-height:1.7;margin:10px 0 20px}
+#startBtn{display:block;width:100%;border:0;border-radius:14px;background:linear-gradient(90deg,#1b9cfa,#1766db);color:white;font-size:17px;font-weight:800;padding:17px 12px;touch-action:manipulation}
+.note{font-size:10px!important;color:#8194a7!important;margin:14px 0 0!important}
 </style>
 </head>
 <body>
-<div id="game"></div>
+<canvas id="scene"></canvas>
 <div id="hud">
- <div class="top">
-  <div class="pill">LAP <b id="lap">01 / 03</b></div>
-  <div class="pill">BEST <b id="best">--:--</b></div>
-  <button id="pause">Ⅱ 暂停</button>
- </div>
- <div id="hint">倾斜转向 · 按住油门加速</div>
+ <div class="top"><div class="pill">LAP<b id="lap">01 / 03</b></div><div class="pill">BEST<b id="best">--:--</b></div><button id="pause">Ⅱ 暂停</button></div>
+ <div id="hint">按住油门加速 · 左右按钮转向</div>
  <div id="speed"><strong id="speedNum">000</strong><small>KM/H</small></div>
  <div class="controls">
-  <div class="cluster">
-   <button class="ctrl" data-key="left">◀</button>
-   <button class="ctrl" data-key="right">▶</button>
-  </div>
-  <div class="cluster">
-   <button class="ctrl brake" data-key="brake">刹车</button>
-   <button class="ctrl go" data-key="gas">加速</button>
-  </div>
+  <div class="cluster"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div>
+  <div class="cluster"><button class="ctrl brake" data-key="brake">刹车</button><button class="ctrl go" data-key="gas">加速</button></div>
  </div>
 </div>
 <div id="start"><div class="panel">
  <h1>APEX <span style="color:#2e9cff">RACING</span></h1>
- <p>沉浸式驾驶舱 · 3D 公路竞速体验<br>使用左右方向键控制方向，按住加速冲向终点。</p>
- <button id="startBtn">启动引擎 · 开始比赛</button>
- <p class="note">首次加载需要网络连接以载入 Three.js 3D 引擎。建议横屏体验。</p>
+ <p>沉浸式驾驶舱 · 山路竞速体验<br>按住加速，使用左右方向键控制赛车。</p>
+ <button id="startBtn" type="button">启动引擎 · 开始比赛</button>
+ <p class="note">本版本不依赖外部 JavaScript 模块，适配 iPhone Safari。</p>
  </div></div>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
-<script type="module">
-import * as THREE from 'three';
-const mount=document.getElementById('game');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x8eafc7); scene.fog=new THREE.Fog(0x8eafc7,65,260);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,500);
-camera.position.set(0,2.25,4.7); camera.rotation.order='YXZ'; camera.rotation.x=-.12;
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe5f4ff,0x34452d,2.0));
-const sun=new THREE.DirectionalLight(0xffedcf,3.0);sun.position.set(-30,55,-45);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const roadMat=mat(0x252a30,.95),lineMat=mat(0xe9e9dc),grassMat=mat(0x527b43),white=mat(0xe9edf0,.3),black=mat(0x10151b,.35),carbon=mat(0x080d13,.3),red=mat(0xa51e24,.25,.45);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,800),grassMat);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-300);ground.receiveShadow=true;scene.add(ground);
-const road=new THREE.Mesh(new THREE.PlaneGeometry(15,800),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,0,-300);road.receiveShadow=true;scene.add(road);
-for(let x of [-7.35,7.35]){let edge=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,800),white);edge.position.set(x,.03,-300);scene.add(edge)}
-const dashes=[];for(let z=12;z>-780;z-=12){let d=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,5),lineMat);d.position.set(0,.035,z);scene.add(d);dashes.push(d)}
-// roadside scenery
-let seed=13;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-for(let i=0;i<100;i++){let z=8-i*8.5;for(let s of [-1,1]){let h=3+rand()*8,w=1.5+rand()*3;let tree=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,h*.35,6),mat(0x594532));trunk.position.y=h*.175;tree.add(trunk);let crown=new THREE.Mesh(new THREE.ConeGeometry(w,h*.75,7),mat([0x254d37,0x315d3b,0x426b42][Math.floor(rand()*3)]));crown.position.y=h*.65;tree.add(crown);tree.position.set(s*(11+rand()*24),0,z);scene.add(tree)}}
-for(let i=0;i<18;i++){let z=-i*38-18;let hill=new THREE.Mesh(new THREE.ConeGeometry(22+rand()*18,15+rand()*28,5),mat(0x647b70));hill.position.set((rand()-.5)*100,6,z-30);scene.add(hill)}
-// cockpit dashboard
-const dash=new THREE.Group();camera.add(dash);scene.add(camera);
-let hood=new THREE.Mesh(new THREE.BoxGeometry(2.65,.24,1.1),black);hood.position.set(0,-1.03,-1.35);dash.add(hood);
-let dashTop=new THREE.Mesh(new THREE.BoxGeometry(2.8,.22,.62),carbon);dashTop.position.set(0,-.83,-.65);dash.add(dashTop);
-let wheel=new THREE.Mesh(new THREE.TorusGeometry(.39,.055,12,48),black);wheel.position.set(0,-.68,-.48);wheel.rotation.z=0;dash.add(wheel);
-let hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.09,24),red);hub.rotation.x=Math.PI/2;hub.position.set(0,-.68,-.49);dash.add(hub);
-for(let x of [-.18,.18]){let spoke=new THREE.Mesh(new THREE.BoxGeometry(.045,.38,.06),black);spoke.position.set(x,-.68,-.49);spoke.rotation.z=x*2;dash.add(spoke)}
-const gauge=new THREE.Mesh(new THREE.CircleGeometry(.18,32),mat(0x06121b,.5));gauge.position.set(.73,-.8,-.36);dash.add(gauge);
-const gauge2=gauge.clone();gauge2.position.x=-.73;dash.add(gauge2);
-// side mirrors
-for(let s of [-1,1]){let arm=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.45),black);arm.position.set(s*1.38,-.25,-.5);arm.rotation.y=s*.35;dash.add(arm);let mirror=new THREE.Mesh(new THREE.BoxGeometry(.35,.16,.12),mat(0x192c39,.25,.6));mirror.position.set(s*1.43,-.2,-.73);dash.add(mirror)}
-// traffic cars ahead
-const traffic=[];function makeCar(color){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(1.7,.48,3.1),mat(color,.28,.5));body.position.y=.65;g.add(body);let cab=new THREE.Mesh(new THREE.BoxGeometry(1.35,.48,1.45),mat(0x182b38,.18,.65));cab.position.set(0,1.08,-.12);g.add(cab);for(let x of [-.88,.88])for(let z of [-1,1]){let wh=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.18,16),black);wh.rotation.z=Math.PI/2;wh.position.set(x,.38,z);g.add(wh)}return g}
-for(let i=0;i<7;i++){let c=makeCar([0x1767a5,0xb02d25,0xe0e0dc,0x252a30][i%4]);c.position.set((rand()-.5)*8,0,-35-i*48);scene.add(c);traffic.push(c)}
-let speed=0,steer=0,offset=0,active=false,paused=false,elapsed=0,lap=1;const keys={left:false,right:false,gas:false,brake:false};
-function bindButton(b,k){
- const down=e=>{if(e.cancelable)e.preventDefault();keys[k]=true;b.classList.add('down')};
- const up=e=>{if(e.cancelable)e.preventDefault();keys[k]=false;b.classList.remove('down')};
- b.addEventListener('pointerdown',down,{passive:false});
- ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,up,{passive:false}));
- // iOS Safari fallback for clients where Pointer Events are interrupted.
- b.addEventListener('touchstart',down,{passive:false});
- ['touchend','touchcancel'].forEach(t=>b.addEventListener(t,up,{passive:false}));
-}
-document.querySelectorAll('[data-key]').forEach(b=>bindButton(b,b.dataset.key));
-addEventListener('contextmenu',e=>e.preventDefault());
+<script>
+(function(){
+"use strict";
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+const start=document.getElementById('start'),startBtn=document.getElementById('startBtn');
+const speedEl=document.getElementById('speedNum'),lapEl=document.getElementById('lap');
+const keys={left:false,right:false,gas:false,brake:false};
+let running=false,paused=false,speed=0,steer=0,offset=0,travel=0,last=0,elapsed=0;
+function startGame(e){if(e){e.preventDefault();e.stopPropagation()}running=true;paused=false;start.style.display='none';last=performance.now();requestAnimationFrame(loop)}
+startBtn.addEventListener('click',startGame);
+startBtn.addEventListener('touchend',startGame,{passive:false});
+startBtn.addEventListener('pointerup',function(e){if(!running)startGame(e)});
+document.getElementById('pause').addEventListener('click',function(){if(!running)return;paused=!paused;this.textContent=paused?'▶ 继续':'Ⅱ 暂停';if(!paused){last=performance.now();requestAnimationFrame(loop)}});
+function bind(b,k){function on(e){e.preventDefault();keys[k]=true;b.classList.add('down')}function off(e){if(e)e.preventDefault();keys[k]=false;b.classList.remove('down')}
+b.addEventListener('pointerdown',on,{passive:false});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off,{passive:false}));
+b.addEventListener('touchstart',on,{passive:false});['touchend','touchcancel'].forEach(t=>b.addEventListener(t,off,{passive:false}));}
+document.querySelectorAll('[data-key]').forEach(b=>bind(b,b.dataset.key));
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key==='s')keys.brake=true});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key==='ArrowUp'||e.key==='w')keys.gas=false;if(e.key==='ArrowDown'||e.key==='s')keys.brake=false});
-function startGame(){active=true;paused=false;document.getElementById('start').style.display='none';}
-document.getElementById('startBtn').addEventListener('click',startGame);
-document.getElementById('startBtn').addEventListener('touchend',e=>{e.preventDefault();startGame();},{passive:false});
-document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'▶ 继续':'Ⅱ 暂停'};
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;document.querySelectorAll('.ctrl').forEach(b=>b.classList.remove('down'))});
-let last=performance.now();
-function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;if(active&&!paused){
- elapsed+=dt;if(keys.gas)speed=Math.min(285,speed+dt*90);else speed=Math.max(0,speed-dt*13);if(keys.brake)speed=Math.max(0,speed-dt*180);
- let target=(keys.left?1:0)-(keys.right?1:0);steer+=(target-steer)*Math.min(1,dt*7);offset+=steer*dt*(speed/55);offset=Math.max(-5.4,Math.min(5.4,offset));camera.position.x=-offset*.23;camera.rotation.z=-steer*.045;camera.rotation.y=-offset*.018;
- let move=speed/3.6*dt*2.4;for(let d of dashes){d.position.z+=move;if(d.position.z>12)d.position.z-=780}
- for(let c of traffic){c.position.z+=move*.78;if(c.position.z>8){c.position.z=-250-rand()*250;c.position.x=(rand()-.5)*9}}
- if(Math.abs(offset)>5.1)speed=Math.max(0,speed-dt*100);
- document.getElementById('speedNum').textContent=String(Math.round(speed)).padStart(3,'0');
- document.getElementById('lap').textContent=String(Math.min(3,Math.floor(elapsed/55)+1)).padStart(2,'0')+' / 03';
+addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
+function resize(){let d=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.floor(innerWidth*d);canvas.height=Math.floor(innerHeight*d);ctx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',resize);resize();
+function poly(points,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill()}
+function draw(){
+ const w=innerWidth,h=innerHeight,horizon=h*.43,curve=Math.sin(travel*.0007)*w*.12+steer*w*.025;
+ let sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#4d7894');sky.addColorStop(1,'#c5d0c8');ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizon);
+ // distant mountain silhouettes
+ for(let j=0;j<5;j++){let base=horizon+15+j*12;ctx.fillStyle=['#647c79','#536e68','#405d4d','#355640','#294a37'][j];ctx.beginPath();ctx.moveTo(0,base);for(let x=0;x<=w+30;x+=30){let y=base-20-Math.abs(Math.sin(x*.009+j*1.7))*((j+1)*12)-Math.sin(x*.021+j)*10;ctx.lineTo(x,y)}ctx.lineTo(w,horizon+100);ctx.lineTo(0,horizon+100);ctx.fill()}
+ ctx.fillStyle='#416b3c';ctx.fillRect(0,horizon,w,h-horizon);
+ // perspective road
+ let cx=w/2+curve-offset*w*.035;
+ poly([[cx-w*.075,horizon],[cx+w*.075,horizon],[w*.98,h],[w*.02,h]],'#292e34');
+ poly([[cx-w*.083,horizon],[cx-w*.075,horizon],[w*.02,h],[0,h]],'#d4d0b8');
+ poly([[cx+w*.075,horizon],[cx+w*.083,horizon],[w,h],[w*.98,h]],'#d4d0b8');
+ // roadside dashed edge and center lines in perspective
+ for(let i=0;i<18;i++){let t=((i/18+((travel*.00035)%1))%1),y=horizon+(h-horizon)*t*t,half=w*(.075+.415*t*t),dashH=3+22*t*t;
+  if(i%2===0){ctx.fillStyle='#f5f0d8';ctx.fillRect(cx-half,y,Math.max(2,half*.018),dashH);ctx.fillRect(cx+half-Math.max(2,half*.018),y,Math.max(2,half*.018),dashH)}
+  if(i%2===0){ctx.fillStyle='#e8e6d9';ctx.fillRect(cx-2*t,y,4*t+1,dashH)}
  }
- renderer.render(scene,camera)}
-requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+ // trees along both sides
+ for(let i=0;i<26;i++){let t=((i/26+((travel*.00022)%1))%1),y=horizon+(h-horizon)*t*t,scale=.12+1.7*t*t,xl=cx-(w*(.09+.57*t*t)),xr=cx+(w*(.09+.57*t*t));
+  for(let x of [xl,xr]){ctx.fillStyle='#503f30';ctx.fillRect(x-3*scale,y-22*scale,6*scale,22*scale);poly([[x,y-72*scale],[x-22*scale,y-20*scale],[x+22*scale,y-20*scale]],i%2?'#244a35':'#315c3b')}
+ }
+ // cockpit windshield framing and hood
+ let shade=ctx.createLinearGradient(0,h*.68,0,h);shade.addColorStop(0,'#121b24');shade.addColorStop(1,'#03070d');
+ poly([[0,h*.77],[w*.12,h*.68],[w*.88,h*.68],[w,h*.77],[w,h],[0,h]],shade);
+ poly([[0,h*.88],[w*.22,h*.79],[w*.78,h*.79],[w,h*.88],[w,h],[0,h]],'#101820');
+ // steering wheel
+ let wx=w/2,wy=h*.82,r=Math.min(w,h)*.115;ctx.lineWidth=Math.max(7,r*.12);ctx.strokeStyle='#080d13';ctx.beginPath();ctx.arc(wx,wy,r,0,Math.PI*2);ctx.stroke();ctx.lineWidth=Math.max(5,r*.07);ctx.strokeStyle='#64717b';ctx.beginPath();ctx.arc(wx,wy,r*.88,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#202b34';ctx.beginPath();ctx.arc(wx,wy,r*.28,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#111820';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx-r*.75,wy+r*.7);ctx.moveTo(wx,wy);ctx.lineTo(wx+r*.75,wy+r*.7);ctx.stroke();
+ // dashboard glow
+ ctx.fillStyle='#0b1720';ctx.fillRect(w*.37,h*.91,w*.26,h*.035);ctx.fillStyle='#39b7ff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(String(Math.round(speed)).padStart(3,'0')+' KM/H',w/2,h*.935);
+}
+function loop(now){if(!running||paused)return;let dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;
+ if(keys.gas)speed=Math.min(260,speed+dt*95);else speed=Math.max(0,speed-dt*12);if(keys.brake)speed=Math.max(0,speed-dt*170);
+ let target=(keys.left?1:0)-(keys.right?1:0);steer+=(target-steer)*Math.min(1,dt*7);offset=Math.max(-5,Math.min(5,offset+steer*dt*(speed/65)));if(Math.abs(offset)>4.5)speed=Math.max(0,speed-dt*75);
+ travel+=speed*dt*1.7;speedEl.textContent=String(Math.round(speed)).padStart(3,'0');lapEl.textContent=String(Math.min(3,Math.floor(elapsed/45)+1)).padStart(2,'0')+' / 03';draw();requestAnimationFrame(loop)}
+draw();
+})();
 </script>
 </body></html>
