@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Coastal Drive 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#79b9dc;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
+#view{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 5px #001b33}
+#speed{position:absolute;right:16px;top:14px;font-size:30px;font-weight:800;text-align:right}#speed small{display:block;font-size:11px;letter-spacing:2px}
+#gear{position:absolute;left:16px;top:14px;font-size:22px;font-weight:800}
+#hint{position:absolute;left:50%;top:15px;transform:translateX(-50%);font-size:12px;white-space:nowrap;background:#001c2c66;padding:7px 12px;border-radius:20px}
+#controls{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;gap:12px}
+.cluster{display:flex;gap:10px;align-items:end}.btn{pointer-events:auto;border:1px solid #ffffff88;background:#062b42aa;color:#fff;border-radius:18px;width:68px;height:68px;font-size:14px;font-weight:700;backdrop-filter:blur(8px);touch-action:none;box-shadow:0 5px 15px #00152255}.btn:active,.btn.on{background:#0c8ec9dd;transform:scale(.97)}.btn.long{height:82px;width:76px;background:#087e59bb}.btn.brake{background:#a52b2bbb}
+#start{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:18px;padding:16px 26px;background:#062b42e8;color:white;font-size:18px;font-weight:800;box-shadow:0 8px 30px #00152266}
+#note{position:fixed;bottom:112px;left:50%;transform:translateX(-50%);color:white;font-size:11px;text-shadow:0 2px 4px #001b33;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="hud"><div id="gear">D</div><div id="speed">0<small>KM/H</small></div><div id="hint">海岸公路 · 最高 200 km/h</div></div>
+<button id="start">启动引擎</button>
+<div id="note">左 / 右转向 · 油门加速 · 刹车减速</div>
+<div id="controls">
+ <div class="cluster"><button class="btn" id="left">◀<br>左转</button><button class="btn" id="right">▶<br>右转</button></div>
+ <div class="cluster"><button class="btn brake" id="brake">刹车</button><button class="btn long" id="gas">油门</button></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+(()=>{
+const root=document.getElementById('view'),speedEl=document.getElementById('speed'),startBtn=document.getElementById('start');
+if(!window.THREE){startBtn.textContent='3D 引擎加载失败，请检查网络';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc9e8);scene.fog=new THREE.Fog(0x9acde5,100,650);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,1200);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdff4ff,0x6a765f,1.25));
+const sun=new THREE.DirectionalLight(0xfff1d6,1.35);sun.position.set(-80,130,-60);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const oceanMat=new THREE.MeshStandardMaterial({color:0x087eaa,roughness:.28,metalness:.12});
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),oceanMat);ocean.rotation.x=-Math.PI/2;ocean.position.set(0,-3,-260);scene.add(ocean);
+const land=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),mat(0x547b48));land.rotation.x=-Math.PI/2;land.position.set(0,-.25,0);scene.add(land);
+// road loop: broad coastal curves
+const pts=[new THREE.Vector3(0,0,100),new THREE.Vector3(0,0,30),new THREE.Vector3(25,0,-35),new THREE.Vector3(85,0,-85),new THREE.Vector3(155,0,-75),new THREE.Vector3(205,0,-15),new THREE.Vector3(195,0,65),new THREE.Vector3(130,0,120),new THREE.Vector3(55,0,125)];
+const curve=new THREE.CatmullRomCurve3(pts,true,'centripetal');
+const N=420, half=7.1, roadPts=[],indices=[],uv=[];
+for(let i=0;i<=N;i++){let t=i/N,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize(),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();roadPts.push(p.clone().addScaledVector(side,-half),p.clone().addScaledVector(side,half));uv.push(0,t*35,1,t*35);if(i<N){let a=i*2;indices.push(a,a+2,a+1,a+1,a+2,a+3)}}
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(roadPts.flatMap(p=>[p.x,.03,p.z]),3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));rg.setIndex(indices);rg.computeVertexNormals();
+const roadMat=new THREE.MeshStandardMaterial({color:0x343a40,roughness:1,side:THREE.DoubleSide});
+const road=new THREE.Mesh(rg,roadMat);road.receiveShadow=true;scene.add(road);
+// dashed center line and edge lines
+function lineAt(offset,color,width){let arr=[];for(let i=0;i<=N;i++){let p=curve.getPointAt(i/N),t=curve.getTangentAt(i/N).normalize(),s=new THREE.Vector3(-t.z,0,t.x);arr.push(p.clone().addScaledVector(s,offset).add(new THREE.Vector3(0,.09,0)))}let g=new THREE.BufferGeometry().setFromPoints(arr);let m=new THREE.Line(g,new THREE.LineBasicMaterial({color}));scene.add(m)}
+lineAt(-6.65,0xf4f4e8);lineAt(6.65,0xf4f4e8);
+for(let i=0;i<90;i++){let t=i/90,p=curve.getPointAt(t),tan=curve.getTangentAt(t),s=new THREE.Vector3(-tan.z,0,tan.x).normalize();let a=p.clone().add(new THREE.Vector3(0,.095,0)),b=a.clone().addScaledVector(s,.0);let dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,3.4),mat(0xf7f5e9));dash.position.copy(a);dash.position.y=.1;dash.rotation.y=Math.atan2(tan.x,tan.z);scene.add(dash)}
+// curbs alternating blocks
+for(let side of [-1,1])for(let i=0;i<210;i++){let t=i/210,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize(),s=new THREE.Vector3(-tan.z,0,tan.x).normalize();let curb=new THREE.Mesh(new THREE.BoxGeometry(1.0,.18,.85),mat(i%2?0xffffff:0xe34a3e));curb.position.copy(p).addScaledVector(s,side*7.35);curb.position.y=.08;curb.rotation.y=Math.atan2(tan.x,tan.z);scene.add(curb)}
+// guard rails on landward side
+for(let side of [-1,1]){let railPts=[];for(let i=0;i<=N;i++){let p=curve.getPointAt(i/N),tan=curve.getTangentAt(i/N),s=new THREE.Vector3(-tan.z,0,tan.x).normalize();railPts.push(p.clone().addScaledVector(s,side*9.2).add(new THREE.Vector3(0,1.15,0)))}let rail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts),500,.13,6,false),mat(0xb9c5c9,.4));scene.add(rail)}
+// coastal cliff shapes and trees, mostly inland (positive x side)
+for(let i=0;i<65;i++){let t=i/65,p=curve.getPointAt(t),tan=curve.getTangentAt(t),s=new THREE.Vector3(-tan.z,0,tan.x).normalize();let side=(i%3===0?-1:1),dist=side<0?24:28;let x=p.x+s.x*dist,z=p.z+s.z*dist;
+let hill=new THREE.Mesh(new THREE.ConeGeometry(12+(i%5)*2,18+(i%7)*3,7),mat(i%2?0x557d4b:0x6b8c52));hill.position.set(x,7,z);hill.scale.z=1.7;scene.add(hill);
+for(let j=0;j<3;j++){let tx=x+(Math.random()-.5)*13,tz=z+(Math.random()-.5)*15;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.2,6),mat(0x64452d));trunk.position.set(tx,1,tz);scene.add(trunk);let crown=new THREE.Mesh(new THREE.ConeGeometry(2.1,5,7),mat(0x1d6848));crown.position.set(tx,4,tz);scene.add(crown)}
+}
+// distant headland
+for(let i=0;i<10;i++){let h=new THREE.Mesh(new THREE.ConeGeometry(45+i*5,55+i*4,8),mat(0x688b79));h.position.set(-160+i*42,20,-230-(i%3)*25);h.scale.z=1.5;scene.add(h)}
+// cockpit dashboard and steering wheel attached to camera
+const cockpit=new THREE.Group();camera.add(cockpit);scene.add(camera);
+const dash=new THREE.Mesh(new THREE.BoxGeometry(2.35,.38,.55),mat(0x101820,.55));dash.position.set(0,-.75,-1.15);cockpit.add(dash);
+const wheel=new THREE.Group();wheel.position.set(0,-.45,-.92);cockpit.add(wheel);
+const torus=new THREE.Mesh(new THREE.TorusGeometry(.39,.055,12,48),mat(0x15191d,.4));wheel.add(torus);
+const hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.12,20),mat(0x333b42));hub.rotation.x=Math.PI/2;wheel.add(hub);
+for(let a=0;a<3;a++){let spoke=new THREE.Mesh(new THREE.BoxGeometry(.045,.38,.06),mat(0x20272d));spoke.position.y=-.02;spoke.rotation.z=a*Math.PI*2/3;wheel.add(spoke)}
+const glassTint=new THREE.MeshBasicMaterial({color:0x9ed9ef,transparent:true,opacity:.045,side:THREE.DoubleSide});
+let active=false,throttle=false,braking=false,left=false,right=false,velocity=0,progress=0,steer=0;
+function bind(id,down,up){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();down();el.classList.add('on');el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{up();el.classList.remove('on')}))}
+bind('gas',()=>throttle=true,()=>throttle=false);bind('brake',()=>braking=true,()=>braking=false);bind('left',()=>left=true,()=>left=false);bind('right',()=>right=true,()=>right=false);
+startBtn.onclick=()=>{active=true;startBtn.style.display='none';};
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
+if(active){let target=left?-1:right?1:0;steer+=(target-steer)*Math.min(1,dt*4.8);if(throttle)velocity+=58*dt;else velocity-=7*dt;if(braking)velocity-=95*dt;velocity=Math.max(0,Math.min(200,velocity));progress=(progress+velocity/3.6*dt/curve.getLength())%1;}
+let p=curve.getPointAt(progress),tan=curve.getTangentAt(progress).normalize(),ahead=curve.getPointAt((progress+.012)%1),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();
+let offset=steer*1.15;camera.position.set(p.x+side.x*offset,.0+1.68,p.z+side.z*offset);camera.lookAt(ahead.x+side.x*steer*2.4,1.25,ahead.z+side.z*steer*2.4);camera.rotateZ(-steer*.035);
+wheel.rotation.z=-steer*.65;
+speedEl.innerHTML=Math.round(velocity)+'<small>KM/H</small>';
+renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
