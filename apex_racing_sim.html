@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080e15"><title>APEX RACING · SIM</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080e15;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:7px}.metric{background:#07111dcc;border:1px solid #ffffff35;border-radius:12px;padding:7px 10px;min-width:70px;color:#9fb0c0;font-size:10px;letter-spacing:1px}.metric b{display:block;color:#fff;font-size:19px;letter-spacing:0;margin-top:2px;font-variant-numeric:tabular-nums}
+#pause{pointer-events:auto;border:1px solid #ffffff55;background:#07111ddd;color:#fff;border-radius:11px;padding:9px 11px}
+#hint{position:absolute;top:75px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#07111dcc;padding:7px 11px;border-radius:20px;color:#dce8f2;font-size:11px}
+#gearPanel{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 112px);text-align:right;text-shadow:0 2px 10px #000}#gear{font-size:35px;font-weight:800}#gear small{font-size:10px;color:#a9bac8;letter-spacing:2px}
+#speed{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 112px);text-align:center;text-shadow:0 2px 12px #000}#speed strong{font-size:clamp(42px,11vw,66px);line-height:1;font-weight:850}#speed small{display:block;color:#d5e1e9;letter-spacing:3px}
+.controls{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 13px);left:0;right:0;padding:0 13px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}.group{display:flex;gap:8px;align-items:end}
+.ctrl{width:58px;height:58px;border-radius:16px;border:1px solid #ffffff55;background:linear-gradient(145deg,#25394ddd,#091521ee);color:white;font-size:22px;display:grid;place-items:center;touch-action:none;user-select:none}.ctrl.down{filter:brightness(1.5);transform:scale(.96)}
+.ctrl.gas{width:70px;height:70px;border-radius:50%;background:linear-gradient(145deg,#16a56a,#075536);font-size:13px;font-weight:800}.ctrl.brake{background:linear-gradient(145deg,#b63c35,#641b20);font-size:12px;font-weight:800}.ctrl.shift{width:48px;height:48px;border-radius:13px;font-size:12px;font-weight:800}
+#start{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:22px;background:#020711b8}.panel{width:min(430px,100%);padding:25px 20px;text-align:center;background:#07111df5;border:1px solid #ffffff35;border-radius:22px}.panel h1{margin:0 0 9px;font-size:27px}.panel p{color:#b7c6d3;font-size:13px;line-height:1.7;margin:10px 0 18px}#startBtn{width:100%;padding:16px;border:0;border-radius:13px;background:linear-gradient(90deg,#1b9cfa,#1766db);color:#fff;font-size:16px;font-weight:800;touch-action:manipulation}.note{font-size:10px!important;color:#8092a3!important}
+#telemetry{position:absolute;left:13px;bottom:calc(env(safe-area-inset-bottom) + 115px);font-size:10px;color:#d4e0e8;text-shadow:0 2px 8px #000;line-height:1.7}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="hud">
+ <div class="top">
+  <div class="metric">LAP<b id="lap">01 / 03</b></div>
+  <div class="metric">TIME<b id="time">00:00.0</b></div>
+  <div class="metric">RPM<b id="rpm">1200</b></div>
+  <button id="pause">Ⅱ 暂停</button>
+ </div>
+ <div id="hint">建议横屏 · 油门加速 · 刹车减速 · 方向键控制</div>
+ <div id="telemetry">GRIP <span id="grip">100</span>%<br>STEER <span id="steerText">0</span>°</div>
+ <div id="gearPanel"><div id="gear">N</div><small>GEAR</small></div>
+ <div id="speed"><strong id="speedNum">000</strong><small>KM/H</small></div>
+ <div class="controls">
+  <div class="group"><button class="ctrl" data-k="left">◀</button><button class="ctrl" data-k="right">▶</button></div>
+  <div class="group"><button class="ctrl shift" data-k="down">− GEAR</button><button class="ctrl brake" data-k="brake">刹车</button><button class="ctrl gas" data-k="gas">油门</button><button class="ctrl shift" data-k="up">+ GEAR</button></div>
+ </div>
+</div>
+<div id="start"><div class="panel"><h1>APEX <span style="color:#2e9cff">RACING</span> SIM</h1><p>驾驶模拟体验 · 手动换挡 · 抓地力与弯道控制<br>横屏体验更佳。先挂入 1 挡，再踩油门起步。</p><button id="startBtn" type="button">启动模拟器</button><p class="note">本版为轻量网页驾驶物理原型；真实车辆数据与完整 3D 模型仍可继续升级。</p></div></div>
+<script>
+(()=>{'use strict';
+const c=document.getElementById('view'),x=c.getContext('2d'),$=id=>document.getElementById(id);
+let W=innerWidth,H=innerHeight,dpr=1;
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,1.6);c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const k={left:false,right:false,gas:false,brake:false};let running=false,paused=false,speed=0,steer=0,lat=0,dist=0,elapsed=0,gear=1,rpm=1200,last=0,slip=0;
+const ratios=[0,3.1,2.2,1.65,1.3,1.05,.88],maxSpeed=[0,62,94,132,170,210,255];
+function start(e){if(e){e.preventDefault();e.stopPropagation()}running=true;paused=false;$('start').style.display='none';last=performance.now();requestAnimationFrame(tick)}
+$('startBtn').addEventListener('click',start);$('startBtn').addEventListener('touchend',start,{passive:false});$('startBtn').addEventListener('pointerup',e=>{if(!running)start(e)});
+$('pause').onclick=function(){if(!running)return;paused=!paused;this.textContent=paused?'▶ 继续':'Ⅱ 暂停';if(!paused){last=performance.now();requestAnimationFrame(tick)}};
+function bind(b,key){const on=e=>{e.preventDefault();k[key]=true;b.classList.add('down')},off=e=>{if(e)e.preventDefault();k[key]=false;b.classList.remove('down')};b.addEventListener('pointerdown',on,{passive:false});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off,{passive:false}));b.addEventListener('touchstart',on,{passive:false});['touchend','touchcancel'].forEach(t=>b.addEventListener(t,off,{passive:false}))}
+document.querySelectorAll('[data-k]').forEach(b=>{let key=b.dataset.k;if(key==='up'||key==='down'){const shift=()=>{gear=Math.max(1,Math.min(6,gear+(key==='up'?1:-1)))};b.addEventListener('click',shift);b.addEventListener('touchend',e=>{e.preventDefault();shift()},{passive:false})}else bind(b,key)});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')k.left=true;if(e.key==='ArrowRight')k.right=true;if(e.key==='ArrowUp')k.gas=true;if(e.key==='ArrowDown')k.brake=true;if(e.key==='e')gear=Math.min(6,gear+1);if(e.key==='q')gear=Math.max(1,gear-1)});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft')k.left=false;if(e.key==='ArrowRight')k.right=false;if(e.key==='ArrowUp')k.gas=false;if(e.key==='ArrowDown')k.brake=false});addEventListener('blur',()=>Object.keys(k).forEach(a=>k[a]=false));
+function poly(p,col){x.fillStyle=col;x.beginPath();x.moveTo(...p[0]);p.slice(1).forEach(a=>x.lineTo(...a));x.closePath();x.fill()}
+function draw(){
+ const horizon=H*.42,curve=Math.sin(dist*.00045)*W*.14+Math.sin(dist*.00019)*W*.1,cx=W/2+curve-lat*W*.028;
+ let sky=x.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#426b88');sky.addColorStop(1,'#d1d5cc');x.fillStyle=sky;x.fillRect(0,0,W,horizon);
+ for(let j=0;j<4;j++){x.fillStyle=['#718783','#5d7770','#496759','#365641'][j];x.beginPath();let base=horizon+22+j*10;x.moveTo(0,base);for(let xx=0;xx<=W+20;xx+=24)x.lineTo(xx,base-16-Math.abs(Math.sin(xx*.008+j*1.4))*((j+1)*13));x.lineTo(W,horizon+120);x.lineTo(0,horizon+120);x.fill()}
+ x.fillStyle='#416b3b';x.fillRect(0,horizon,W,H-horizon);
+ poly([[cx-W*.075,horizon],[cx+W*.075,horizon],[W*.98,H],[W*.02,H]],'#292d32');
+ // curb strips
+ for(let side of [-1,1])poly([[cx+side*W*.075,horizon],[cx+side*W*.087,horizon],[side===-1?0:W,H],[side===-1?W*.02:W*.98,H]],'#e5e0c9');
+ // road markings and roadside poles, perspective scaled
+ for(let i=0;i<22;i++){let t=((i/22+(dist*.00024)%1)%1),y=horizon+(H-horizon)*t*t,half=W*(.075+.415*t*t),dh=2+18*t*t;
+ if(i%2===0){x.fillStyle='#f2edda';x.fillRect(cx-2*t,y,4*t+1,dh);x.fillStyle='#d9d2b8';x.fillRect(cx-half,y,Math.max(2,half*.012),dh);x.fillRect(cx+half-Math.max(2,half*.012),y,Math.max(2,half*.012),dh)}}
+ // cockpit windshield pillars
+ let grad=x.createLinearGradient(0,H*.7,0,H);grad.addColorStop(0,'#111c25');grad.addColorStop(1,'#02060b');
+ poly([[0,H*.72],[W*.1,H*.67],[W*.9,H*.67],[W,H*.72],[W,H],[0,H]],grad);
+ poly([[0,H*.9],[W*.22,H*.79],[W*.78,H*.79],[W,H*.9],[W,H],[0,H]],'#111a22');
+ // dash and instrument pods
+ x.fillStyle='#080e14';x.beginPath();x.roundRect(W*.22,H*.83,W*.56,H*.2,20);x.fill();
+ x.fillStyle='#13222d';x.beginPath();x.roundRect(W*.39,H*.87,W*.22,H*.065,7);x.fill();
+ x.fillStyle='#65d0ff';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText(`${Math.round(rpm)} RPM`,W*.5,H*.912);
+ // wheel
+ const wx=W*.5,wy=H*.83,r=Math.min(W,H)*.115;x.lineWidth=Math.max(8,r*.13);x.strokeStyle='#05090e';x.beginPath();x.arc(wx,wy,r,0,Math.PI*2);x.stroke();x.lineWidth=4;x.strokeStyle='#71808b';x.beginPath();x.arc(wx,wy,r*.88,0,Math.PI*2);x.stroke();
+ x.save();x.translate(wx,wy);x.rotate(-steer*.35);x.strokeStyle='#101820';x.lineWidth=8;x.beginPath();x.moveTo(0,0);x.lineTo(-r*.72,r*.68);x.moveTo(0,0);x.lineTo(r*.72,r*.68);x.stroke();x.fillStyle='#26323c';x.beginPath();x.arc(0,0,r*.25,0,Math.PI*2);x.fill();x.restore();
+ // mild slip overlay
+ if(slip>12){x.fillStyle=`rgba(255,190,80,${Math.min(.15,slip/500)})`;x.fillRect(0,0,W,H)}
+}
+function tick(now){if(!running||paused)return;let dt=Math.min((now-last)/1000,.04);last=now;elapsed+=dt;
+ const throttle=k.gas?1:0,brake=k.brake?1:0;
+ const gearMax=maxSpeed[gear],accel=throttle?(gearMax-speed)*.095*ratios[gear]/3.1:0;
+ speed+=accel*dt*2.5-brake*dt*95-(throttle?0:dt*(speed>0?2.8:0));speed=Math.max(0,Math.min(275,speed));
+ const steerTarget=(k.left?1:0)-(k.right?1:0);steer+=(steerTarget-steer)*Math.min(1,dt*5);
+ const grip=Math.max(38,100-speed*.12-Math.abs(steer)*Math.max(0,speed-55)*.42);
+ lat+=steer*dt*(speed/55)*(grip/100)*1.4;lat*=Math.pow(.985,dt*60);slip=Math.abs(steer)*speed*(100-grip)*.04;
+ if(Math.abs(lat)>5.8){speed=Math.max(0,speed-dt*45);lat=Math.max(-5.8,Math.min(5.8,lat))}
+ dist+=speed*dt*.8;
+ const wheelRpm=gear===0?0:1200+speed*ratios[gear]*38;rpm=Math.min(8500,Math.max(1000,wheelRpm+(throttle?900:0)));
+ if(rpm>8100&&gear<6){gear++;rpm=3800}
+ $('speedNum').textContent=String(Math.round(speed)).padStart(3,'0');$('rpm').textContent=Math.round(rpm);$('gear').textContent=gear;$('grip').textContent=Math.round(grip);$('steerText').textContent=Math.round(steer*28);$('lap').textContent=String(Math.min(3,Math.floor(dist/5000)+1)).padStart(2,'0')+' / 03';
+ let m=Math.floor(elapsed/60),s=(elapsed%60).toFixed(1).padStart(4,'0');$('time').textContent=String(m).padStart(2,'0')+':'+s;draw();requestAnimationFrame(tick)}
+draw();
+})();
+</script></body></html>
